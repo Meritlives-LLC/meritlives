@@ -1,3 +1,4 @@
+import Image from "next/image";
 import EditorialNewsletterSection from "../../../components/EditorialNewsletterSection";
 import { notFound } from "next/navigation";
 import { getBlogPost } from "../../../lib/queries";
@@ -20,7 +21,7 @@ export default async function BlogDetailPage({
           <p className="mt-4 text-sm opacity-60">By {post.author.name}</p>
         )}
         {post.featured_image && (
-          <figure className="mt-10"><img
+          <figure className="mt-10"><Image unoptimized width={1280} height={720} loading="eager"
             src={post.featured_image}
             alt={post.featured_image_alt || post.title}
             className="mt-10 aspect-video w-full rounded-2xl object-cover"

@@ -132,30 +132,32 @@ export default function EditorialSearch() {
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="ml-1 h-5 w-5 shrink-0 text-[#5D6472]" stroke="currentColor" strokeWidth="1.8"><circle cx="10.8" cy="10.8" r="6.3" /><path d="m15.5 15.5 4.2 4.2" /></svg>
                 <input
                   ref={inputRef}
+                  role="combobox"
+                  aria-autocomplete="list"
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   onKeyDown={handleKeyDown}
                   placeholder="Search news & stories..."
                   aria-label="Search news and stories"
-                  aria-controls="editorial-search-results"
-                  aria-expanded={query.trim().length >= 2}
-                  aria-activedescendant={activeIndex >= 0 ? `editorial-result-${activeIndex}` : undefined}
+                  aria-controls={query.trim().length >= 2 && !loading && !error && results.length ? "editorial-search-results" : undefined}
+                  aria-expanded={query.trim().length >= 2 && !loading && !error && results.length > 0}
+                  aria-activedescendant={query.trim().length >= 2 && !loading && !error && activeIndex >= 0 && activeIndex < results.length ? `editorial-result-${activeIndex}` : undefined}
                   className="h-full min-w-0 flex-1 bg-transparent text-sm text-[#0D0D0D] outline-none placeholder:text-[#747987]"
                 />
                 {query && <button type="button" onClick={() => { setQuery(""); inputRef.current?.focus(); }} className="px-2 text-xs text-[#5D6472] underline underline-offset-4 hover:text-[#1A3BBF]">Clear</button>}
                 <button type="button" onClick={close} aria-label="Close search" className="px-1 text-xl leading-none text-[#5D6472] hover:text-[#0D0D0D]">×</button>
               </div>
               {query.trim().length >= 2 && (
-                <div id="editorial-search-results" role="listbox" aria-label="Search results" className="absolute left-0 right-0 top-full z-30 mt-2 border border-[#D5D8DE] bg-white shadow-[0_12px_32px_rgba(13,13,13,0.08)]">
+                <div className="absolute left-0 right-0 top-full z-30 mt-2 border border-[#D5D8DE] bg-white shadow-[0_12px_32px_rgba(13,13,13,0.08)]">
                   {loading ? (
                     <p className="px-4 py-4 text-sm text-[#5D6472]" role="status"><span className="mr-2 inline-block h-3 w-3 animate-spin rounded-full border border-[#D5D8DE] border-t-[#1A3BBF] align-[-2px]" />Searching stories...</p>
                   ) : error ? (
                     <p className="px-4 py-4 text-sm text-[#5D6472]" role="status">Search is temporarily unavailable.</p>
                   ) : results.length ? (
                     <>
-                      <ul className="divide-y divide-[#ECEEF2]">
+                      <ul id="editorial-search-results" role="listbox" aria-label="Search results" className="divide-y divide-[#ECEEF2]">
                         {results.map((result, index) => (
-                          <li key={`${result.type}-${result.item.id}`}>
+                          <li key={`${result.type}-${result.item.id}`} role="presentation">
                             <Link
                               id={`editorial-result-${index}`}
                               role="option"

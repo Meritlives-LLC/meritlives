@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { FeaturedStory } from "../types/api";
@@ -13,13 +14,12 @@ function FeaturedPostImage({ story, isPriority }: { story: FeaturedStory; isPrio
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#E8EBF2]">
       {story.image && !hasError ? (
-        <img
+        <Image unoptimized fill
           src={story.image}
           alt={story.title}
           fetchPriority={isPriority ? "high" : "auto"}
           loading={isPriority ? "eager" : "lazy"}
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.025] motion-reduce:transform-none motion-reduce:transition-none"
-          style={{ height: "100%", width: "100%" }}
           onError={() => setHasError(true)}
         />
       ) : (

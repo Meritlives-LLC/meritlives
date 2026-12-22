@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import EditorialNewsletterSection from "./EditorialNewsletterSection";
 import { useRef, useState } from "react";
@@ -29,7 +30,7 @@ function NewsCard({ story }: { story: NewsItem }) {
       >
         <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-[#F2F4F8]">
           {image ? (
-            <img
+            <Image unoptimized fill
               src={image}
               alt={story.featured_image_alt || ""}
               loading="lazy"

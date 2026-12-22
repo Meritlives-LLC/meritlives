@@ -101,7 +101,12 @@ const record=(width,scenario,pass,detail='')=>{results.push({width,scenario,resu
    for(const type of ['news','blog']){const response=await context.request.get(origin+'/api/v1/'+type);assert.equal(response.status(),200);assert.equal((await response.json()).data.length,0);}record(width,'Saved drafts excluded from local public News and Blog APIs',true);
    record(width,'No uncaught browser errors',errors.length===0,JSON.stringify(errors));
    console.log('Blocked external origins', [...blocked]);
-  }catch(error){record(width,'Workflow completion',false,error.message);console.log((await page.locator('body').innerText()).slice(-3000));await shot('failure');}
+  }catch(error){
+    record(width,'Workflow completion',false,error.message);
+    process.exitCode=1;
+    // Diagnostics must not prevent the remaining viewport checks.
+    await shot('failure').catch(e=>console.warn('Screenshot unavailable:',e.message));
+  }
   await context.close();
  }}finally{await browser.close();}if(results.some(r=>r.result==='FAIL'))process.exitCode=1;
 })().catch(error=>{console.error(error);process.exitCode=1;});

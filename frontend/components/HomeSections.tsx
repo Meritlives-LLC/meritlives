@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import type { NewsItem, Product, Service } from "../types/api";
@@ -27,7 +28,7 @@ function StoryImage({ story }: { story: NewsItem }) {
   return (
     <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-[#F2F4F8]">
       {imageUrl ? (
-        <img
+        <Image unoptimized fill
           src={imageUrl}
           alt=""
           loading="lazy"

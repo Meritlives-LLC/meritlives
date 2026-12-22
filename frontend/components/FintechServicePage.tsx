@@ -50,8 +50,6 @@ const questions = [
   { question: "What should we prepare before getting started?", answer: "A useful starting point is your customer or staff workflow, the systems or providers involved, the information you need to manage, and the outcome you want to improve. We can clarify the rest together." },
 ];
 
-const technologies = ["Next.js", "React", "TypeScript", "Laravel", "PHP", "REST APIs"];
-
 // Configure an approved video and optional captions in frontend/.env.local.
 // NEXT_PUBLIC_FINTECH_SHOWCASE_VIDEO_URL and NEXT_PUBLIC_FINTECH_SHOWCASE_CAPTIONS_URL
 const videoUrl = process.env.NEXT_PUBLIC_FINTECH_SHOWCASE_VIDEO_URL?.trim();

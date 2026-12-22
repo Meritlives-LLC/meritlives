@@ -1,3 +1,4 @@
+import Image from "next/image";
 import EditorialNewsletterSection from "../../../components/EditorialNewsletterSection";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -158,7 +159,7 @@ export default async function NewsDetailPage({ params: paramsPromise }: NewsPage
         {image && (
           <figure className="mt-8">
             {/* Keep the API-provided image URL; do not substitute a logo or placeholder. */}
-            <img src={image} alt={item.featured_image_alt || item.title} className="h-auto w-full" />
+            <Image unoptimized width={1280} height={800} loading="eager" src={image} alt={item.featured_image_alt || item.title} className="h-auto w-full" />
             {item.featured_image_disclosure && <figcaption className="mt-2 text-sm text-[#596273]">{item.featured_image_disclosure}</figcaption>}
           </figure>
         )}
@@ -192,7 +193,7 @@ export default async function NewsDetailPage({ params: paramsPromise }: NewsPage
               <article key={story.id}>
                 <Link href={`/news/${story.slug}`} className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1A3BBF]">
                   {(story.featured_image || story.image_url) ? (
-                    <img src={story.featured_image || story.image_url || ""} alt={story.featured_image_alt || ""} loading="lazy" className="aspect-[16/10] w-full rounded-lg bg-[#F2F4F8] object-cover" />
+                    <Image unoptimized width={1280} height={800} src={story.featured_image || story.image_url || ""} alt={story.featured_image_alt || ""} loading="lazy" className="aspect-[16/10] w-full rounded-lg bg-[#F2F4F8] object-cover" />
                   ) : (
                     <div aria-hidden="true" className="aspect-[16/10] w-full rounded-lg bg-[#F2F4F8]" />
                   )}

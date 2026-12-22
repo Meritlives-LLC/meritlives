@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import EditorialNewsletterSection from "./EditorialNewsletterSection";
 import { useRef, useState } from "react";
@@ -37,7 +38,7 @@ function BlogCard({ post, compact = false }: { post: BlogPost; compact?: boolean
       >
         <div className="relative aspect-[16/10] w-full overflow-hidden rounded-lg bg-[#F2F4F8]">
           {image ? (
-            <img
+            <Image unoptimized fill
               src={image}
               alt={post.featured_image_alt || ""}
               loading="lazy"
