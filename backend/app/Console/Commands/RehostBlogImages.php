@@ -8,89 +8,122 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
-/**
- * Downloads each blog post's externally-hosted featured image (e.g. left
- * over from the WordPress migration, still pointing at the old site) and
- * re-saves it under this app's own "public" disk storage/blogs/, then
- * rewrites the DB column to the new relative path.
- *
- * Usage:
- *   php artisan blog:rehost-images            (does the work)
- *   php artisan blog:rehost-images --dry-run   (lists what would change, no writes)
- */
+/** Re-host approved MERITLIVES blog images on the public storage disk. */
 class RehostBlogImages extends Command
 {
+    private const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+
     protected $signature = 'blog:rehost-images {--dry-run}';
 
-    protected $description = 'Download external blog_posts.featured_image URLs into local storage and rewrite the column to the new path.';
+    protected $description = 'Download external blog featured images into local storage.';
 
     public function handle(): int
     {
         $dryRun = (bool) $this->option('dry-run');
-
         $posts = BlogPost::query()
             ->whereNotNull('featured_image')
             ->where('featured_image', 'like', 'http%')
             ->get(['id', 'title', 'featured_image']);
 
-        if ($posts->isEmpty()) {
-            $this->info('No blog posts have an external (http/https) featured_image. Nothing to do.');
-
-            return self::SUCCESS;
-        }
-
-        $this->info(($dryRun ? '[dry run] ' : '')."Found {$posts->count()} post(s) with an external image.");
-
-        $ok = 0;
         $failed = 0;
 
         foreach ($posts as $post) {
             $url = $post->featured_image;
 
+            if (! $this->isAllowedImageUrl($url)) {
+                $this->warn("Skipped [{$post->id}] {$post->title}: image URL is not an approved HTTPS MERITLIVES URL.");
+                $failed++;
+
+                continue;
+            }
+
             try {
-                $response = Http::timeout(20)->retry(2, 500)->get($url);
+                $response = Http::timeout(20)
+                    ->withOptions(['allow_redirects' => false, 'stream' => true])
+                    ->get($url);
 
                 if (! $response->successful()) {
                     throw new \RuntimeException("HTTP {$response->status()}");
                 }
 
-                $extension = $this->guessExtension($url, $response->header('Content-Type'));
-                $filename = 'blogs/'.Str::uuid().'.'.$extension;
+                $contentType = strtolower(trim(explode(';', (string) $response->header('Content-Type'))[0]));
+                $extensions = [
+                    'image/jpeg' => 'jpg',
+                    'image/png' => 'png',
+                    'image/gif' => 'gif',
+                    'image/webp' => 'webp',
+                ];
+
+                if (! isset($extensions[$contentType])) {
+                    throw new \RuntimeException('Response is not a supported image type.');
+                }
+
+                $contentLength = $response->header('Content-Length');
+                if (is_string($contentLength) && ctype_digit($contentLength) && (int) $contentLength > self::MAX_IMAGE_BYTES) {
+                    throw new \RuntimeException('Image response exceeds 10 MB.');
+                }
+
+                $stream = $response->toPsrResponse()->getBody();
+                $body = '';
+
+                try {
+                    while (! $stream->eof()) {
+                        $chunk = $stream->read(8192);
+                        if ($chunk === '') {
+                            break;
+                        }
+
+                        $body .= $chunk;
+                        if (strlen($body) > self::MAX_IMAGE_BYTES) {
+                            throw new \RuntimeException('Image response exceeds 10 MB.');
+                        }
+                    }
+                } finally {
+                    $stream->close();
+                }
+
+                if ($body === '') {
+                    throw new \RuntimeException('Image response is empty or exceeds 10 MB.');
+                }
+
+                $imageInfo = @getimagesizefromstring($body);
+
+                if ($imageInfo === false || image_type_to_mime_type($imageInfo[2]) !== $contentType) {
+                    throw new \RuntimeException('Response body does not match its declared image type.');
+                }
+
+                $filename = 'blogs/'.Str::uuid().'.'.$extensions[$contentType];
 
                 if (! $dryRun) {
-                    Storage::disk('public')->put($filename, $response->body());
+                    if (! Storage::disk('public')->put($filename, $body)) {
+                        throw new \RuntimeException('Could not write image to public storage.');
+                    }
+
                     $post->update(['featured_image' => $filename]);
                 }
 
-                $this->line(" ✓ [{$post->id}] {$post->title} -> {$filename}");
-                $ok++;
-            } catch (\Throwable $e) {
-                $this->warn(" ✗ [{$post->id}] {$post->title} -- {$url} -- {$e->getMessage()}");
+                $this->line("[{$post->id}] {$post->title} -> {$filename}");
+            } catch (\Throwable $exception) {
+                $this->warn("Failed [{$post->id}] {$post->title} (".$exception::class."). The external reference was left unchanged.");
+                $this->warn('If storage completed before the database update failed, a copied file may need manual review.');
                 $failed++;
             }
         }
 
-        $this->info(($dryRun ? '[dry run] ' : '')."Done. {$ok} succeeded, {$failed} failed.");
+        $this->info(($dryRun ? '[dry run] ' : '').'Finished blog image rehosting.');
 
-        if ($failed > 0) {
-            $this->warn('Posts that failed still have their original (external) URL, so nothing is broken further; re-run the command once the source is reachable, or set featured_image manually from the admin panel.');
-        }
-
-        return self::SUCCESS;
+        return $failed > 0 ? self::FAILURE : self::SUCCESS;
     }
 
-    private function guessExtension(string $url, ?string $contentType): string
+    private function isAllowedImageUrl(string $url): bool
     {
-        $fromUrl = pathinfo(parse_url($url, PHP_URL_PATH) ?? '', PATHINFO_EXTENSION);
-        if (in_array(strtolower($fromUrl), ['jpg', 'jpeg', 'png', 'gif', 'webp'], true)) {
-            return strtolower($fromUrl);
-        }
+        $parts = parse_url($url);
 
-        return match (true) {
-            str_contains((string) $contentType, 'png') => 'png',
-            str_contains((string) $contentType, 'gif') => 'gif',
-            str_contains((string) $contentType, 'webp') => 'webp',
-            default => 'jpg',
-        };
+        return is_array($parts)
+            && strtolower($parts['scheme'] ?? '') === 'https'
+            && in_array(strtolower($parts['host'] ?? ''), ['meritlives.com', 'www.meritlives.com'], true)
+            && ! isset($parts['user'])
+            && ! isset($parts['pass'])
+            && (! isset($parts['port']) || $parts['port'] === 443);
     }
 }

@@ -1,0 +1,96 @@
+name: MERITLIVES CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ':memory:'
+      DB_URL: ''
+      LOG_CHANNEL: 'null'
+      AI_STUDIO_ENABLED: 'false'
+      AI_EDITORIAL_PROVIDER: mock
+      AI_IMAGE_PROVIDER: mock
+      AI_IMAGE_ALLOW_BILLABLE: 'false'
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_RANDOM_ROOT_PASSWORD: 'yes'
+          MARIADB_DATABASE: meritlives_legacy_test
+          MARIADB_USER: legacy_test
+          MARIADB_PASSWORD: disposable-ci-only
+        ports:
+          - 3398:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: gd, intl, mbstring, pdo_mysql, pdo_sqlite, sqlite3, zip
+          coverage: none
+          tools: composer:v2
+      - name: Generate ephemeral test key
+        run: php -r 'echo "APP_KEY=base64:".base64_encode(random_bytes(32)).PHP_EOL;' >> "$GITHUB_ENV"
+      - run: composer validate --no-interaction
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - run: composer check-platform-reqs
+      - run: composer audit --locked
+      - name: Guarded regression suite
+        env:
+          EDITORIAL_MEMORY_ONLY: '1'
+        run: php -d memory_limit=512M vendor/bin/phpunit --fail-on-skipped
+      - name: Legacy blog upgrade on disposable MariaDB
+        env:
+          DISPOSABLE_MARIA_PASSWORD: disposable-ci-only
+        run: php -d memory_limit=512M vendor/bin/phpunit tests/Upgrade/LegacyBlogUpgradeTest.php
+
+  frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      NEXT_PUBLIC_API_URL: http://127.0.0.1:3139/api/v1
+      NEXT_PUBLIC_SITE_URL: https://meritlives.com
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.1'
+      - run: npm ci
+      - run: npm audit
+      - run: node --test --test-concurrency=1 --require ./tests/forms-register.cjs tests/*.test.cjs
+      - run: node tests/image-security.mjs
+      - run: npm run lint -- --max-warnings=0
+      - run: node node_modules/typescript/bin/tsc --noEmit
+      - name: Production build with read-only fixtures
+        run: |
+          node tests/forms-mock-api.cjs &
+          fixture=$!
+          trap 'kill "$fixture" || true' EXIT
+          curl --fail --retry 8 --retry-connrefused --retry-delay 1 "$NEXT_PUBLIC_API_URL/services" >/dev/null
+          npm run build

@@ -19,12 +19,15 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->replace(\Illuminate\Http\Middleware\TrustProxies::class, \App\Http\Middleware\TrustedProxies::class);
+
         $middleware->alias([
             'force.json' => ForceJson::class,
             'security.headers' => SecurityHeaders::class,
         ]);
 
         $middleware->append(SecurityHeaders::class);
+        $middleware->prepend(\App\Http\Middleware\RequestSizeLimit::class);
         $middleware->api(append: [
             ForceJson::class,
         ]);

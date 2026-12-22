@@ -1,15 +1,26 @@
 import NewsList from "../../components/NewsList";
 import ApiError from "../../components/ApiError";
-import { getNews } from "../../lib/queries";
+import { getNews, getNewsCategories } from "../../lib/queries";
 
 export const metadata = {
   title: "News | MERITLIVES LLC",
   description: "MERITLIVES news and updates.",
 };
 
-export default async function NewsPage() {
+export default async function NewsPage({
+  searchParams: searchParamsPromise,
+}: {
+  searchParams: Promise<{ category?: string }>;
+}) {
+  const searchParams = await searchParamsPromise;
   try {
-    const result = await getNews();
+    const categoriesResult = await getNewsCategories().catch(() => null);
+    const categories = categoriesResult
+      ? categoriesResult.data.filter(category => category.type === "news" && category.status === "active")
+      : [];
+    const selectedCategory = categories.find(category => category.slug === searchParams.category);
+    const categorySlug = selectedCategory?.slug;
+    const result = await getNews(`?page=1&per_page=6${categorySlug ? `&category=${encodeURIComponent(categorySlug)}` : ""}`);
     return (
       <main className="min-h-screen bg-white text-[#0D0D0D]">
         <header className="relative overflow-hidden border-b border-[#DDE2ED] bg-white">
@@ -21,12 +32,12 @@ export default async function NewsPage() {
               News &amp; Insights
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-7 text-[#3A3F52] sm:text-lg sm:leading-8">
-              News and updates across technology, business and digital innovation.
+              News and updates across technology, business and insights.
             </p>
           </div>
         </header>
         <div className="mx-auto max-w-7xl px-5 py-9 sm:px-8 sm:py-12 lg:px-10 lg:py-16">
-          <NewsList items={result.data} />
+          <NewsList key={categorySlug ?? "all-news"} initialPage={result} initialCategory={categorySlug ?? ""} categories={categories} />
         </div>
       </main>
     );
