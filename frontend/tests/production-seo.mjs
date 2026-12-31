@@ -33,7 +33,7 @@ async function inspect(url, verify) {
 }
 
 for (const suffix of ["/", "/news?source=check"]) await inspect("https://www.meritlives.com" + suffix, async response => {
-  check([301, 308].includes(response.status) && response.headers.get("location") === origin + suffix,
+  check([301, 308].includes(response.status) && new URL(response.headers.get("location")).href === origin + suffix,
     "www" + suffix + " permanently redirects to apex (HTTP " + response.status + ")");
   await response.body?.cancel();
 });
