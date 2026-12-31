@@ -7,6 +7,7 @@ import { useRef, useState } from "react";
 import { formatNewsDate } from "../lib/news-presentation";
 import { getBlogPosts } from "../lib/queries";
 import type { BlogPost, Category, Paginated } from "../types/api";
+import { shouldSkipImageOptimization } from "../lib/image-optimization";
 
 const PAGE_SIZE = 12;
 
@@ -38,7 +39,7 @@ function BlogCard({ post, compact = false }: { post: BlogPost; compact?: boolean
       >
         <div className="relative aspect-[16/10] w-full overflow-hidden rounded-lg bg-[#F2F4F8]">
           {image ? (
-            <Image unoptimized fill
+            <Image unoptimized={shouldSkipImageOptimization(image)} fill sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
               src={image}
               alt={post.featured_image_alt || ""}
               loading="lazy"

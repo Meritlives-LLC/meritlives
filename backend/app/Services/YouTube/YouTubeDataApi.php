@@ -3,6 +3,7 @@
 namespace App\Services\YouTube;
 
 use App\Models\WatchSource;
+use App\Services\GoogleOAuthTokenService;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
@@ -14,14 +15,18 @@ class YouTubeDataApi
     public function recentUploads(WatchSource $source, int $limit): array
     {
         $key = config('services.youtube.api_key');
-        if (! is_string($key) || trim($key) === '') {
-            throw new RuntimeException('YOUTUBE_API_KEY is not configured.');
+        $key = is_string($key) && trim($key) !== '' ? trim($key) : null;
+        $oauthToken = $key === null
+            ? app(GoogleOAuthTokenService::class)->accessToken(GoogleOAuthTokenService::YOUTUBE_SCOPE)
+            : null;
+        if ($key === null && $oauthToken === null) {
+            throw new RuntimeException('Configure YOUTUBE_API_KEY or connect the admin-managed Google read-only account.');
         }
 
         $channel = $this->get('channels', [
             'part' => 'contentDetails',
             'id' => $source->platform_channel_id,
-        ], $key)['items'][0] ?? null;
+        ], $key, $oauthToken)['items'][0] ?? null;
         $playlistId = data_get($channel, 'contentDetails.relatedPlaylists.uploads');
         if (! is_string($playlistId) || $playlistId === '') {
             throw new RuntimeException('YouTube channel did not provide an uploads playlist.');
@@ -31,7 +36,7 @@ class YouTubeDataApi
             'part' => 'snippet,contentDetails',
             'playlistId' => $playlistId,
             'maxResults' => min(50, max(1, $limit)),
-        ], $key)['items'] ?? [];
+        ], $key, $oauthToken)['items'] ?? [];
 
         $ids = collect($items)
             ->map(fn (array $item) => data_get($item, 'contentDetails.videoId') ?: data_get($item, 'snippet.resourceId.videoId'))
@@ -44,7 +49,7 @@ class YouTubeDataApi
         $details = $this->get('videos', [
             'part' => 'snippet,contentDetails,status',
             'id' => implode(',', $ids),
-        ], $key)['items'] ?? [];
+        ], $key, $oauthToken)['items'] ?? [];
 
         return collect($details)->map(function (array $video): array {
             $snippet = $video['snippet'] ?? [];
@@ -64,11 +69,15 @@ class YouTubeDataApi
     /** @param array<string, scalar> $query
      *  @return array<string, mixed>
      */
-    private function get(string $resource, array $query, string $key): array
+    private function get(string $resource, array $query, ?string $key, ?string $oauthToken): array
     {
-        $response = Http::acceptJson()
-            ->timeout((int) config('watch.api_timeout_seconds', 20))
-            ->get(self::BASE_URL.'/'.$resource, $query + ['key' => $key]);
+        $request = Http::acceptJson()->timeout((int) config('watch.api_timeout_seconds', 20));
+        if ($oauthToken !== null) {
+            $request = $request->withToken($oauthToken);
+        } elseif ($key !== null) {
+            $query['key'] = $key;
+        }
+        $response = $request->get(self::BASE_URL.'/'.$resource, $query);
 
         if (! $response->successful()) {
             throw new RuntimeException("YouTube API {$resource} request failed with HTTP {$response->status()}.");

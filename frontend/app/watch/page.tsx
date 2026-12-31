@@ -1,12 +1,10 @@
-import type { Metadata } from "next";
+import { metadataFor } from "../../components/Seo";
+
 import { redirect } from "next/navigation";
 import { getWatchVideos } from "../../lib/watch-queries";
 import { WatchPagination, WatchVideoGrid } from "../../components/WatchVideoGrid";
 
-export const metadata: Metadata = {
-  title: "MERITLIVES Watch",
-  description: "Video stories, ideas and perspectives from MERITLIVES Watch.",
-};
+export const metadata = metadataFor("/watch", "Watch", "Video stories, ideas and perspectives from MERITLIVES Watch.");
 
 interface WatchPageProps {
   searchParams: Promise<{ page?: string }>;

@@ -1,9 +1,7 @@
+import { metadataFor } from "../../components/Seo";
 import ContactForm from "../../components/ContactForm";
 
-export const metadata = {
-  title: "Contact | MERITLIVES LLC",
-  description: "Contact MERITLIVES LLC.",
-};
+export const metadata = metadataFor("/contact", "Contact", "Contact MERITLIVES LLC.");
 
 export default function ContactPage() {
   return (

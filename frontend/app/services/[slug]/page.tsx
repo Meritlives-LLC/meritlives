@@ -1,3 +1,5 @@
+import { metadataFor } from "../../../components/Seo";
+import { featuredServices, otherServices } from "../../../lib/service-catalogue";
 import { notFound } from "next/navigation";
 import { getService } from "../../../lib/queries";
 import WebDevelopmentPage from "../../../components/WebDevelopmentPage";
@@ -6,6 +8,14 @@ import EdTechServicePage from "../../../components/EdTechServicePage";
 import EducationServicePage from "../../../components/EducationServicePage";
 import BusinessAutomationServicePage from "../../../components/BusinessAutomationServicePage";
 import RealEstateServicePage from "../../../components/RealEstateServicePage";
+
+export async function generateMetadata({params}:{params:Promise<{slug:string}>}) {
+  const slug = (await params).slug;
+  const curated = [...featuredServices,...otherServices].find(item=>item.slug===slug.toLowerCase());
+  if (curated) return metadataFor(curated.href,curated.title,curated.description,curated.image);
+  const result = await getService(slug).catch(()=>null);
+  return result ? metadataFor("/services/"+encodeURIComponent(result.data.slug),result.data.name,result.data.short_description) : {};
+}
 
 export default async function ServicePage({
   params: paramsPromise,

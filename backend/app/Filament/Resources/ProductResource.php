@@ -59,7 +59,7 @@ class ProductResource extends Resource
         return $table->columns([
             Tables\Columns\TextColumn::make('name')->searchable()->sortable(),
             Tables\Columns\TextColumn::make('status')->badge(),
-            Tables\Columns\IconColumn::make('featured')->boolean(),
+            Tables\Columns\TextColumn::make('featured')->formatStateUsing(fn ($state) => $state ? 'Yes' : 'No'),
             Tables\Columns\TextColumn::make('sort_order')->sortable(),
             Tables\Columns\TextColumn::make('updated_at')->dateTime()->sortable(),
         ])->filters([

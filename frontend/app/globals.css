@@ -2044,3 +2044,8 @@ a {
 .ml-hero-bg .border-gray-200 {
   border-color: rgba(255, 255, 255, 0.10) !important;
 }
+
+/* Preserve white text on the red product actions within the light theme. */
+.ml-public-content main a[class~="bg-[#d71920]"][class~="text-white"]:not([aria-disabled="true"]) {
+  color: #fff !important;
+}

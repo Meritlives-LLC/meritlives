@@ -1,12 +1,10 @@
+import { metadataFor } from "../../components/Seo";
 import Link from "next/link";
 import ServicesList from "../../components/ServicesList";
 import { getServices } from "../../lib/queries";
 import type { Paginated, Service } from "../../types/api";
 
-export const metadata = {
-  title: "Technology Services",
-  description: "Explore MERITLIVES services in software development, fintech, e-learning, automation, cybersecurity and ongoing technology support.",
-};
+export const metadata = metadataFor("/services", "Technology Services", "Explore MERITLIVES services in software development, fintech, e-learning, automation, cybersecurity and ongoing technology support.");
 
 export default async function ServicesPage() {
   let catalogue: Paginated<Service> | null = null;
@@ -22,7 +20,7 @@ export default async function ServicesPage() {
         <div className="ml-container py-14 sm:py-20 lg:py-24">
           <p className="text-xs font-bold uppercase tracking-[.18em] text-[#b9151b]">What we do</p>
           <h1 className="mt-5 max-w-5xl font-[var(--font-heading)] text-4xl font-semibold leading-[1.07] tracking-[-.05em] text-[#111827] sm:text-6xl lg:text-7xl">Technology services built around your ambitions.</h1>
-          <p className="mt-6 max-w-3xl text-base leading-8 text-[#596273] sm:text-lg">From custom software and digital learning platforms to business automation and cybersecurity, MERITLIVES helps organizations build, improve and maintain the technology they depend on.</p>
+          <p className="mt-6 max-w-3xl text-base leading-8 text-[#596273] sm:text-lg">We help publishers, schools and businesses build digital platforms, automate repetitive work with AI and protect the systems their teams use every day.</p>
         </div>
       </header>
       <ServicesList services={catalogue?.data ?? []} pagination={catalogue?.meta} unavailable={!catalogue} />

@@ -1,7 +1,18 @@
+import { Crumbs, Schema, metadataFor } from "../../../components/Seo";
 import { notFound } from "next/navigation";
 import { getProduct } from "../../../lib/queries";
 import Link from "next/link";
 import { getCatalogueProduct } from "../../../lib/product-catalogue";
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  try {
+    const known = getCatalogueProduct(slug);
+    if (known) return metadataFor("/products/"+known.slug, known.name, known.description, known.image);
+    const { data } = await getProduct(slug);
+    return metadataFor("/products/"+encodeURIComponent(data.slug), data.name, data.short_description);
+  } catch { return { robots: { index:false } }; }
+}
 
 export default async function ProductPage({
   params: paramsPromise,
@@ -14,6 +25,8 @@ export default async function ProductPage({
   if (catalogueProduct) {
     return (
       <main className="min-h-[60vh] bg-white text-[#111827]">
+        <Crumbs section="products" slug={catalogueProduct.slug} title={catalogueProduct.name} />
+        <Schema value={{ "@type":"Product", name:catalogueProduct.name, description:catalogueProduct.description }} />
         <section className="border-b border-[#eceef1] bg-[radial-gradient(ellipse_at_78%_28%,rgba(215,25,32,.08),transparent_36%),linear-gradient(180deg,#fff_0%,#fafafa_100%)] py-16 sm:py-20">
           <div className="mx-auto grid max-w-6xl gap-10 px-6 lg:grid-cols-[1fr_.55fr] lg:items-center">
             <div>
@@ -59,6 +72,8 @@ export default async function ProductPage({
 
     return (
       <main className="mx-auto max-w-5xl px-6 py-16">
+        <Crumbs section="products" slug={product.slug} title={product.name} />
+        <Schema value={{ "@type":"Product", name:product.name, description:product.short_description }} />
         <p className="text-sm font-semibold uppercase tracking-wider">Product</p>
         <h1 className="mt-3 text-5xl font-bold">{product.name}</h1>
         {product.short_description && (

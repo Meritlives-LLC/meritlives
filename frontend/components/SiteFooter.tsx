@@ -1,7 +1,9 @@
+import AnalyticsChoice from "./AnalyticsChoice";
+import type { Corporate } from "../lib/corporate";
 import Link from "next/link";
 import Image from "next/image";
 
-const footerColumns = [
+const columns = (site: Corporate) => [
   {
     title: "Company",
     links: [
@@ -18,11 +20,11 @@ const footerColumns = [
     title: "Products",
     links: [
       ["All Products", "/products"],
-      ["skillhub", "/products/skillhub"],
-      ["bookmarketing", "/products/bookmarketing"],
-      ["waaubot", "/products/waaubot"],
-      [" audioflow", "/products/ audioflow"],
-      ["politcs", "/products/politcs"],
+      ["SkillHub", "/products/skillhub"],
+      ["BookMarketing", "/products/bookmarketing"],
+      ["Wauabot", "/products/wauabot"],
+      ["Audioflow", "/products/audioflow"],
+      ["Politcs", "/products/politcs"],
     ],
   },
 
@@ -44,8 +46,8 @@ const footerColumns = [
     links: [
       ["Blog", "/blog"],
       ["News", "/news"],
-      ["Insights", "/blog/insights"],
-      ["Support", "/contact/support"],
+      ...site.links.map(({label, href}) => [label, href]),
+      ["Support", "/contact"],
     ],
   },
 ];
@@ -133,7 +135,7 @@ const socialLinks = [
    FOOTER
 ========================================================= */
 
-export default function SiteFooter() {
+export default function SiteFooter({ site }: { site: Corporate }) {
   return (
     <footer className="ml-footer">
 
@@ -170,8 +172,7 @@ export default function SiteFooter() {
             </Link>
 
             <p className="mt-5 max-w-xs text-sm leading-7 text-white/50">
-              Technology, digital innovation and practical solutions designed
-              to create meaningful impact across Africa.
+              {site.footer}
             </p>
 
             <Link
@@ -187,12 +188,13 @@ export default function SiteFooter() {
             <div className="mt-7">
 
               <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-white/35">
-                Follow Meritlives
+                Follow {site.brand}
               </p>
 
               <div className="mt-4 flex flex-wrap gap-2">
 
-                {socialLinks.map((social) => (
+                {site.social.map(link => <a key={link.href} href={link.href}>{link.label}</a>)}
+                {socialLinks.filter(() => !site.social.length).map((social) => (
                   <a
                     key={social.name}
                     href={social.href}
@@ -223,7 +225,7 @@ export default function SiteFooter() {
 
           <div className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-[0.8fr_0.9fr_1.5fr_0.8fr] md:gap-x-6 xl:gap-x-8">
 
-            {footerColumns.map((column) => (
+            {columns(site).map((column) => (
               <div key={column.title}>
 
                 <h2 className="text-base font-semibold uppercase tracking-[0.08em] text-white lg:text-[17px]">
@@ -298,6 +300,7 @@ export default function SiteFooter() {
 
       </div>
 
+      <AnalyticsChoice />
     </footer>
   );
 }

@@ -1,11 +1,9 @@
+import { metadataFor } from "../../components/Seo";
 import NewsList from "../../components/NewsList";
 import ApiError from "../../components/ApiError";
 import { getNews, getNewsCategories } from "../../lib/queries";
 
-export const metadata = {
-  title: "News | MERITLIVES LLC",
-  description: "MERITLIVES news and updates.",
-};
+export const metadata = metadataFor("/news", "News", "MERITLIVES news and updates.");
 
 export default async function NewsPage({
   searchParams: searchParamsPromise,

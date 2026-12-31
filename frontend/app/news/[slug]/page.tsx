@@ -1,3 +1,4 @@
+import { Crumbs } from "../../../components/Seo";
 import Image from "next/image";
 import EditorialNewsletterSection from "../../../components/EditorialNewsletterSection";
 import type { Metadata } from "next";
@@ -6,6 +7,7 @@ import { notFound } from "next/navigation";
 import { getNews, getNewsItem } from "../../../lib/queries";
 import NewsShareButtons from "../../../components/NewsShareButtons";
 import type { NewsItem } from "../../../types/api";
+import { shouldSkipImageOptimization } from "../../../lib/image-optimization";
 import {
   formatNewsDate,
   getExternalNewsSource,
@@ -117,6 +119,7 @@ export default async function NewsDetailPage({ params: paramsPromise }: NewsPage
 
   return (
     <main className="mx-auto max-w-4xl bg-white px-6 py-16 text-[#3A3F52]">
+      <Crumbs section="news" slug={item.slug} title={item.title} />
       <article>
         <header>
           {categoryName && (
@@ -159,7 +162,7 @@ export default async function NewsDetailPage({ params: paramsPromise }: NewsPage
         {image && (
           <figure className="mt-8">
             {/* Keep the API-provided image URL; do not substitute a logo or placeholder. */}
-            <Image unoptimized width={1280} height={800} loading="eager" src={image} alt={item.featured_image_alt || item.title} className="h-auto w-full" />
+            <Image unoptimized={shouldSkipImageOptimization(image)} width={1280} height={800} sizes="(max-width: 768px) 100vw, 896px" loading="eager" src={image} alt={item.featured_image_alt || item.title} className="h-auto w-full" />
             {item.featured_image_disclosure && <figcaption className="mt-2 text-sm text-[#596273]">{item.featured_image_disclosure}</figcaption>}
           </figure>
         )}
@@ -193,7 +196,7 @@ export default async function NewsDetailPage({ params: paramsPromise }: NewsPage
               <article key={story.id}>
                 <Link href={`/news/${story.slug}`} className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1A3BBF]">
                   {(story.featured_image || story.image_url) ? (
-                    <Image unoptimized width={1280} height={800} src={story.featured_image || story.image_url || ""} alt={story.featured_image_alt || ""} loading="lazy" className="aspect-[16/10] w-full rounded-lg bg-[#F2F4F8] object-cover" />
+                    <Image unoptimized={shouldSkipImageOptimization(story.featured_image || story.image_url || "")} width={1280} height={800} sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw" src={story.featured_image || story.image_url || ""} alt={story.featured_image_alt || ""} loading="lazy" className="aspect-[16/10] w-full rounded-lg bg-[#F2F4F8] object-cover" />
                   ) : (
                     <div aria-hidden="true" className="aspect-[16/10] w-full rounded-lg bg-[#F2F4F8]" />
                   )}

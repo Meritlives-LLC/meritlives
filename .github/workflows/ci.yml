@@ -2,9 +2,9 @@ name: MERITLIVES CI
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, integration/parity-phase-2]
   push:
-    branches: [main]
+    branches: [main, integration/parity-phase-2]
 
 permissions:
   contents: read

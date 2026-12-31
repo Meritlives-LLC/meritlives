@@ -22,7 +22,7 @@ test('header keeps All News during API outage and existing service links on desk
   fireEvent.click(screen.getByRole('menuitem', { name: 'All News' }));
   assert.equal(screen.getByRole('button', { name: 'News' }).getAttribute('aria-expanded'), 'false');
   await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Open menu' })); });
-  for (const slug of ['web-development','Fintech','EdTech','Education','real-estate','business-automation','security']) assert.equal(document.querySelectorAll(`a[href="/services/${slug}"]`).length, 2);
+  for (const slug of ['web-development','fintech','EdTech','Education','real-estate','business-automation','security']) assert.equal(document.querySelectorAll(`a[href="/services/${slug}"]`).length, 2);
   assert.equal(document.querySelectorAll('a[href="/services/ongoing-maintenance"]').length, 0);
   assert.equal(document.body.textContent.includes('Ongoing Maintenance & Feature Development'), false);
 });

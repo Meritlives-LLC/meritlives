@@ -24,6 +24,14 @@ const nextConfig = {
     // in worker threads, which breaks revalidateTag during static builds.
     webpackBuildWorker: false,
   },
+  async redirects() {
+    return [{
+      source: "/:path*",
+      has: [{ type: "host", value: "www.meritlives.com" }],
+      destination: "https://meritlives.com/:path*",
+      permanent: true,
+    }];
+  },
   async headers() {
     return [{ source: "/:path*", headers: [
       { key: "X-Content-Type-Options", value: "nosniff" },

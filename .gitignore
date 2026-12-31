@@ -30,6 +30,9 @@ pnpm-debug.log*
 /backend/.phpunit.result.cache
 /backend/tests/*-results.xml
 /backend/test-openai.php
+/backend/.configure-local-google.ps1
+/backend/.configure-local-google-dialog.ps1
+/backend/storage/app/local-development.sqlite
 
 # IDE
 .vscode/

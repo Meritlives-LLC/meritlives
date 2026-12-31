@@ -7,6 +7,7 @@ import { useRef, useState } from "react";
 import { getNews } from "../lib/queries";
 import { formatNewsDate, getNewsCategoryLabel } from "../lib/news-presentation";
 import type { Category, NewsItem, Paginated } from "../types/api";
+import { shouldSkipImageOptimization } from "../lib/image-optimization";
 
 type CategoryFilter = string;
 const PAGE_SIZE = 6;
@@ -30,7 +31,7 @@ function NewsCard({ story }: { story: NewsItem }) {
       >
         <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-[#F2F4F8]">
           {image ? (
-            <Image unoptimized fill
+            <Image unoptimized={shouldSkipImageOptimization(image)} fill sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
               src={image}
               alt={story.featured_image_alt || ""}
               loading="lazy"

@@ -24,7 +24,14 @@
         </section>
     @endif
     <form wire:submit="saveDraft" class="space-y-6">
-        {{ $this->form }}
+        @include('filament.pages.partials-accessible-fields')
         <x-filament::button type="submit">Save draft</x-filament::button>
     </form>
+    <x-filament::section heading="Revision history">
+        @foreach(\App\Models\CorporateRevision::whereIn('event',['about_draft','about_published'])->latest('id')->limit(30)->get() as $row)
+            <p>{{ $row->created_at }} ? {{ $row->event }} by user {{ $row->actor }}
+                <button type="button" class="underline" wire:click="loadRevision({{ $row->id }})">Load into editor</button>
+            </p>
+        @endforeach
+    </x-filament::section>
 </x-filament-panels::page>

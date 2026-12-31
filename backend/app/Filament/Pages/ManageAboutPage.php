@@ -92,6 +92,13 @@ class ManageAboutPage extends Page
         }
     }
 
+    public function loadRevision(int $id): void
+    {
+        abort_unless(static::canAccess(),403);
+        $this->form->fill(\App\Models\CorporateRevision::whereIn('event',['about_draft','about_published'])->findOrFail($id)->payload);
+        $this->previewData = null;
+    }
+
     public function saveDraft(): void
     {
         app(AboutPageContent::class)->save($this->validatedState());
