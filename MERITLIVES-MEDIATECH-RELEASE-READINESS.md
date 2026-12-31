@@ -1,5 +1,14 @@
 # MERITLIVES LLC • MediaTech release readiness
 
+## Phase 8D follow-up on 31 December 2026
+
+**Production remains on hold.** These observations supersede the endpoint and CI status below.
+
+* GitHub showed [draft PR #7](https://github.com/Meritlives-LLC/meritlives/pull/7) open against integration/parity-phase-2 at 57d966f. [Run 52887163021](https://github.com/Meritlives-LLC/meritlives/actions/runs/52887163021) passed. PR #6 remained open against main at 08b30b2 with run 51174050162 passing. These runs exclude subsequent local changes.
+* Public GET requests returned 200 for both homepage hosts. A second www probe timed out. The apex HTML lacked a matching canonical. The apex robots file advertised the www sitemap, all eight sampled sitemap locations used www, and /news-sitemap.xml returned 404. These findings describe the deployed site and do not identify Google's selected canonical.
+* Keep the apex production URL aligned with the permanent redirect and analytics host. Verify the hosting redirect preserves paths and queries. From frontend run `node tests/production-seo.mjs` after rollout to check public signals. Any failed check exits nonzero. The script makes no authenticated requests.
+* Before promotion verify Google reporting access, performance results, analytics approval and a matched production backup and restore rehearsal. The local production environment file includes a public measurement ID. Review it separately before publishing.
+
 ## Current verification addendum — 31 December 2026
 
 **Decision: hold production release.** This addendum records the current local verification and supersedes stale Phase 8A/8C status statements below where they conflict. Final candidate `5aefb24f5fae30129dcebedc74b969d4a96d7399` was pushed to `development/mediatech-cms-seo`; draft PR #7 targets PR #6's integration branch. No merge, deployment, or production write was performed.

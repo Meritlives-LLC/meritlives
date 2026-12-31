@@ -64,6 +64,26 @@ jobs:
           DISPOSABLE_MARIA_PASSWORD: disposable-ci-only
         run: php -d memory_limit=512M vendor/bin/phpunit tests/Upgrade/LegacyBlogUpgradeTest.php
 
+      - name: Restore upgraded fixture into independent MariaDB
+        env:
+          SOURCE_DB: ${{ job.services.mariadb.id }}
+        run: |
+          set -euo pipefail
+          target=$(docker run -d --network none -e MARIADB_ALLOW_EMPTY_ROOT_PASSWORD=yes -e MARIADB_DATABASE=meritlives_legacy_test mariadb:10.11)
+          trap 'docker rm -fv "$target" >/dev/null' EXIT
+          for i in {1..60}; do
+            if docker exec "$target" healthcheck.sh --connect --innodb_initialized; then break; fi
+            sleep 2
+          done
+          dump() {
+            docker exec "$1" mariadb-dump "${@:2}" --skip-comments --order-by-primary --hex-blob --single-transaction --skip-lock-tables meritlives_legacy_test
+          }
+          dump "$SOURCE_DB" -ulegacy_test -pdisposable-ci-only > "$RUNNER_TEMP/fixture.sql"
+          grep -q 'INSERT INTO .migrations.' "$RUNNER_TEMP/fixture.sql"
+          docker exec -i "$target" mariadb meritlives_legacy_test < "$RUNNER_TEMP/fixture.sql"
+          dump "$target" > "$RUNNER_TEMP/restored.sql"
+          cmp "$RUNNER_TEMP/fixture.sql" "$RUNNER_TEMP/restored.sql"
+
   frontend:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
@@ -94,3 +114,8 @@ jobs:
           trap 'kill "$fixture" || true' EXIT
           curl --fail --retry 8 --retry-connrefused --retry-delay 1 "$NEXT_PUBLIC_API_URL/services" >/dev/null
           npm run build
+          node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3138 &
+          web=$!
+          trap 'kill "$web" "$fixture" || true' EXIT
+          curl --fail --retry 8 --retry-connrefused --retry-delay 1 http://127.0.0.1:3138/robots.txt >/dev/null
+          node tests/production-seo.mjs --staging
