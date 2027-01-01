@@ -1,10 +1,6 @@
-import type { Metadata } from "next";
+import { metadataFor } from "../../../components/Seo";
 
-export const metadata: Metadata = {
-  title: "Our Story — Meritlives LLC",
-  description:
-    "Learn about the story behind Meritlives LLC, our purpose, and the thinking behind the technology and solutions we build.",
-};
+export const metadata = metadataFor("/about/story", "Our Story", "Learn about the story behind Meritlives LLC, our purpose, and the thinking behind the technology and solutions we build.");
 
 const chapters = [
   {

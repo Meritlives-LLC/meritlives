@@ -1,0 +1,42 @@
+{
+  "brand": "MERITLIVES LLC",
+  "tagline": "Technology, digital innovation and practical solutions",
+  "headline": "We Build Technology That Moves Businesses Forward.",
+  "intro": "MERITLIVES LLC is a technology-focused company delivering software solutions, digital platforms and business technology services. We bring together strategic thinking, thoughtful design and practical engineering to create digital experiences that solve meaningful problems.",
+  "divisions": [
+    {
+      "label": "Technology",
+      "description": "Practical technology and digital innovation for businesses.",
+      "href": "/news"
+    },
+    {
+      "label": "Products",
+      "description": "Explore digital products built for everyday work.",
+      "href": "/services"
+    },
+    {
+      "label": "Services",
+      "description": "Software solutions and business technology services.",
+      "href": "/products/skillhub"
+    }
+  ],
+  "navigation": [
+    {
+      "label": "Our divisions",
+      "href": "/#divisions"
+    }
+  ],
+  "footer": "Technology, digital innovation and practical solutions designed to create meaningful impact across Africa.",
+  "links": [
+    {
+      "label": "Watch",
+      "href": "/watch"
+    }
+  ],
+  "social": [],
+  "seo_title": "MERITLIVES LLC",
+  "seo_description": "Technology, digital innovation, education and practical solutions from MERITLIVES LLC.",
+  "google": null,
+  "bing": null,
+  "exclude_search": true
+}
