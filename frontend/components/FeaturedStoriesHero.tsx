@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { FeaturedStory } from "../types/api";
 import { formatNewsDate } from "../lib/news-presentation";
+import { shouldSkipImageOptimization } from "../lib/image-optimization";
 
 const AUTOPLAY_INTERVAL_MS = 7000;
 
@@ -14,7 +15,7 @@ function FeaturedPostImage({ story, isPriority }: { story: FeaturedStory; isPrio
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#E8EBF2]">
       {story.image && !hasError ? (
-        <Image unoptimized fill
+        <Image fill sizes="(min-width: 1024px) 66vw, 100vw" unoptimized={shouldSkipImageOptimization(story.image)}
           src={story.image}
           alt={story.title}
           fetchPriority={isPriority ? "high" : "auto"}

@@ -71,6 +71,7 @@ class AboutPageContent
         $this->authorize();
         $data = $this->validate($data);
         DB::transaction(function () use ($data, $publish) {
+            \App\Models\CorporateRevision::record($publish ? 'about_published' : 'about_draft', $data);
             foreach ($publish ? [self::DRAFT, self::PUBLISHED] : [self::DRAFT] as $key) {
                 Setting::updateOrCreate(['key' => $key], ['type' => 'json', 'value' => json_encode($data, JSON_THROW_ON_ERROR)]);
             }

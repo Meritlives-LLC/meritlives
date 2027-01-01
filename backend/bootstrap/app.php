@@ -7,6 +7,10 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 
+// GHSA-84qc-g7hh-cwgg. Filament 3 needs the writer. Disable the unused
+// spreadsheet readers until a compatible patched dependency is installed.
+require_once __DIR__.'/disable-spreadsheet-readers.php';
+
 // Merged from the Laravel skeleton's default bootstrap/app.php + phase7's
 // bootstrap/app.php.example (API routing, security headers, forced JSON on
 // API responses). This is the real, wired file — not an example to merge
@@ -19,6 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->redirectGuestsTo('/admin/login');
         $middleware->replace(\Illuminate\Http\Middleware\TrustProxies::class, \App\Http\Middleware\TrustedProxies::class);
 
         $middleware->alias([

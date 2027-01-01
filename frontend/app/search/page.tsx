@@ -3,6 +3,7 @@ import ApiError from "../../components/ApiError";
 import { searchEditorialContent } from "../../lib/queries";
 
 export const metadata = {
+  robots: { index:false, follow:true },
   title: "Search | MERITLIVES LLC",
   description: "Search MERITLIVES news and editorial stories.",
 };

@@ -1,12 +1,10 @@
+import { metadataFor } from "../../components/Seo";
 import BlogList from "../../components/BlogList";
 import ApiError from "../../components/ApiError";
 import { getBlogCategories, getBlogPosts } from "../../lib/queries";
 import type { Category } from "../../types/api";
 
-export const metadata = {
-  title: "Blog | MERITLIVES LLC",
-  description: "Insights, ideas and perspectives from MERITLIVES.",
-};
+export const metadata = metadataFor("/blog", "Blog", "Insights, ideas and perspectives from MERITLIVES.");
 
 export default async function BlogPage({
   searchParams: searchParamsPromise,

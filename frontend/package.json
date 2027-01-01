@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint --ext .js,.jsx,.ts,.tsx .",
+    "test": "node --test --require ./tests/forms-register.cjs tests/*.test.cjs",
     "test:forms": "node --test --require ./tests/forms-register.cjs tests/forms.test.cjs",
     "test:forms:fixtures": "node tests/forms-mock-api.cjs",
     "test:forms:browser": "node tests/forms-browser.cjs"

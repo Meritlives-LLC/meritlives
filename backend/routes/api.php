@@ -26,6 +26,7 @@ Route::prefix('v1')->middleware('throttle:public-api')->group(function () {
         ]);
     })->name('api.health');
 
+    Route::get('/corporate', \App\Http\Controllers\CorporateController::class)->middleware('throttle:public-read');
     Route::get('/products', [ProductController::class, 'index'])->middleware('throttle:public-read')->name('api.products.index');
     Route::get('/products/{slug}', [ProductController::class, 'show'])->middleware('throttle:public-read')->name('api.products.show');
 

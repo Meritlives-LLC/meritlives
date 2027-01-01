@@ -1,10 +1,8 @@
+import { metadataFor } from "../../components/Seo";
 import Link from "next/link";
 import ProductsList from "../../components/ProductsList";
 
-export const metadata = {
-  title: "Products | MERITLIVES LLC",
-  description: "Explore digital products from MERITLIVES and find verified platform access details.",
-};
+export const metadata = metadataFor("/products", "Products", "Explore digital products from MERITLIVES and find verified platform access details.");
 
 export default function ProductsPage() {
   return (
@@ -13,8 +11,8 @@ export default function ProductsPage() {
         <div className="mx-auto max-w-7xl px-6">
           <div className="max-w-4xl">
             <p className="text-xs font-bold uppercase tracking-[.18em] text-[#b9151b]">MERITLIVES products</p>
-            <h1 className="mt-5 max-w-3xl font-[var(--font-heading)] text-4xl font-semibold leading-[1.05] tracking-[-.05em] text-[#111827] sm:text-5xl lg:text-6xl">Technology Products Built to Move Business Forward.</h1>
-            <p className="mt-6 max-w-2xl text-base leading-8 text-[#596273] sm:text-lg">Explore the MERITLIVES product ecosystem: digital platforms built for different needs. We clearly mark details that still need confirmation.</p>
+            <h1 className="mt-5 max-w-3xl font-[var(--font-heading)] text-4xl font-semibold leading-[1.05] tracking-[-.05em] text-[#111827] sm:text-5xl lg:text-6xl">Tools for publishing, automation and learning.</h1>
+            <p className="mt-6 max-w-2xl text-base leading-8 text-[#596273] sm:text-lg">Our MediaTech ecosystem connects media and technology through Nexus and digital education through SkillHub. Explore tools for learning, publishing and automation below.</p>
             <a href="#catalogue" className="mt-8 inline-flex min-h-12 items-center gap-3 rounded-md bg-[#d71920] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#b9151b] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#d71920]">Explore products<span aria-hidden="true">↓</span></a>
           </div>
         </div>

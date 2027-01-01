@@ -26,7 +26,7 @@ const nav = [
       { label: "About MERITLIVES", href: "/about" },
       { label: "Our Team", href: "/about/team" },
       { label: "Our Story", href: "/about/story" },
-      { label: "Careers", href: "/about/careers" },
+      { label: "Careers enquiries", href: "/contact" },
     ],
   },
   {
@@ -45,9 +45,9 @@ const nav = [
     items: [
       { label: "All Services", href: "/services" },
       { label: "Custom Web & SaaS Development", href: "/services/web-development" },
-      { label: "Fintech & Trading Systems", href: "/services/Fintech" },
+      { label: "Fintech & Trading Systems", href: "/services/fintech" },
       { label: "EdTech & E-Learning Platforms", href: "/services/EdTech" },
-      { label: "Education Management & Portal Systemss", href: "/services/Education" },
+      { label: "Education Management & Portal Systems", href: "/services/Education" },
       { label: "Real Estate Technology", href: "/services/real-estate" },
       { label: "Business Automation & Messaging Tools", href: "/services/business-automation" },
       { label: "Security Audits & Hardening", href: "/services/security" },
@@ -65,13 +65,13 @@ const nav = [
     label: "Contact",
     items: [
       { label: "Contact Us", href: "/contact" },
-      { label: "Get a Quote", href: "/contact/quote" },
-      { label: "Support", href: "/contact/support" },
+      { label: "Get a Quote", href: "/contact" },
+      { label: "Support", href: "/contact" },
     ],
   },
 ];
 
-export default function SiteHeader() {
+export default function SiteHeader({ additions = [] }: { additions?: NavLink[] }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [newsCategories, setNewsCategories] = useState<NavLink[]>([]);
@@ -162,6 +162,7 @@ export default function SiteHeader() {
   };
 
   const navItems = nav.map((item) => {
+    if (item.label === "About") return { ...item, items: [...item.items, ...additions] };
     if (item.label === "News") {
       return { ...item, items: [{ label: "All News", href: "/news" }, ...newsCategories] };
     }
@@ -272,7 +273,7 @@ export default function SiteHeader() {
                       {item.items.map((sub) => (
                         sub.external ? (
                           <a
-                            key={sub.href}
+                            key={`${sub.label}-${sub.href}`}
                             href={sub.href}
                             target="_blank"
                             rel="noopener noreferrer"
@@ -284,7 +285,7 @@ export default function SiteHeader() {
                           </a>
                         ) : (
                           <Link
-                            key={sub.href}
+                            key={`${sub.label}-${sub.href}`}
                             href={sub.href}
                             role="menuitem"
                             onClick={() => setOpenIndex(null)}
@@ -376,7 +377,7 @@ export default function SiteHeader() {
                     {item.items.map((sub) => (
                       sub.external ? (
                         <a
-                          key={sub.href}
+                          key={`${sub.label}-${sub.href}`}
                           href={sub.href}
                           target="_blank"
                           rel="noopener noreferrer"
@@ -387,7 +388,7 @@ export default function SiteHeader() {
                         </a>
                       ) : (
                         <Link
-                          key={sub.href}
+                          key={`${sub.label}-${sub.href}`}
                           href={sub.href}
                           onClick={() => setMobileOpen(false)}
                           className="block rounded-md px-3 py-2.5 text-[14px] text-[#4B5260] transition-colors hover:bg-[#F2F4F8] hover:text-[#0D0D0D] focus-visible:bg-[#F2F4F8] focus-visible:outline-2 focus-visible:outline-[#1A3BBF]"

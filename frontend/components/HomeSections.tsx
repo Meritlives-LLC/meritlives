@@ -4,6 +4,7 @@ import { Suspense, type ReactNode } from "react";
 import type { NewsItem, Product, Service } from "../types/api";
 import { formatNewsDate, getExternalNewsSource, getNewsCategoryLabel } from "../lib/news-presentation";
 import { getWatchVideos } from "../lib/watch-queries";
+import { shouldSkipImageOptimization } from "../lib/image-optimization";
 import ProductsList from "./ProductsList";
 import ServicesList from "./ServicesList";
 import { FeaturedWatchCarousel, FeaturedWatchLoading } from "./FeaturedWatchCarousel";
@@ -22,13 +23,13 @@ function StoryMetadata({ story }: { story: NewsItem }) {
   );
 }
 
-function StoryImage({ story }: { story: NewsItem }) {
+function StoryImage({ story, sizes = "(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw" }: { story: NewsItem; sizes?: string }) {
   const imageUrl = story.featured_image || story.image_url;
 
   return (
     <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-[#F2F4F8]">
       {imageUrl ? (
-        <Image unoptimized fill
+        <Image unoptimized={shouldSkipImageOptimization(imageUrl)} fill sizes={sizes}
           src={imageUrl}
           alt=""
           loading="lazy"
@@ -132,7 +133,7 @@ export function BigNews({ story }: { story: NewsItem | null }) {
         <p className="mb-5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#CC1111]">Big News</p>
         <article className="grid gap-6 border-y border-[#D5D8DE] py-6 md:grid-cols-[1.2fr_0.8fr] md:items-center md:gap-10 md:py-8">
           <Link href={`/news/${story.slug}`} className="group block overflow-hidden rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1A3BBF]" aria-label={`Read featured story: ${story.title}`}>
-            <StoryImage story={story} />
+            <StoryImage story={story} sizes="(max-width: 767px) 100vw, 60vw" />
           </Link>
           <div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm">
